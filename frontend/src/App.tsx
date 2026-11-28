@@ -16,6 +16,7 @@ import { Models } from './pages/Models';
 import { ABSA } from './pages/ABSA';
 import { Insights } from './pages/Insights';
 import { Predict } from './pages/Predict';
+import { LivePredict } from './pages/LivePredict';
 import { ReviewExplorer } from './pages/ReviewExplorer';
 
 // Initialize React Query Client
@@ -54,6 +55,7 @@ export const AppContent: React.FC = () => {
             <Route path="/insights" element={<Insights />} />
             <Route path="/explorer" element={<ReviewExplorer />} />
             <Route path="/predict" element={<Predict />} />
+            <Route path="/live-predict" element={<LivePredict />} />
           </Route>
         </Route>
 

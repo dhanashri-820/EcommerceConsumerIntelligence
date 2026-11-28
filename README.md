@@ -11,6 +11,20 @@
 
 ---
 
+## ⚡ Live Predictor
+
+Type any product review and instantly see sentiment predictions from all three models (SVM, Logistic Regression, DistilBERT) plus clause-level aspect breakdown — with debounced auto-prediction, model-agreement detection, and latency measurement.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/predict/live \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Battery is great but the screen cracked in a week."}'
+```
+
+![Live Predictor Demo](https://docs/demo.gif)
+
+---
+
 ## 📌 Executive Summary & Business Problem
 
 In high-volume e-commerce marketplaces, aggregate 1-to-5 star ratings obscure **why** buyers churn or remain loyal. Furthermore, business and product teams require answers to operational questions:

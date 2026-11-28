@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { GlassCard } from '../components/GlassCard';
@@ -6,6 +6,7 @@ import { ModelBarChart } from '../components/ModelBarChart';
 import { ConfusionMatrixGrid } from '../components/ConfusionMatrixGrid';
 import { PerClassF1Bars } from '../components/PerClassF1Bars';
 import { ModelDisagreementViewer } from '../components/ModelDisagreementViewer';
+import { ModelCardModal } from '../components/ModelCardModal';
 import { exportToCsv, exportToJson } from '../lib/export';
 import {
   AlertCircle,
@@ -13,9 +14,11 @@ import {
   Trophy,
   Cpu,
   Download,
+  FileCode2,
 } from 'lucide-react';
 
 export const Models: React.FC = () => {
+  const [modalOpen, setModalOpen] = useState(false);
   const {
     data,
     isLoading,
@@ -78,6 +81,13 @@ export const Models: React.FC = () => {
 
         {/* Right Header Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <button
+            onClick={() => setModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-semibold shadow-xs transition-colors"
+          >
+            <FileCode2 className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Academic Model Card</span>
+          </button>
           <button
             onClick={() => exportToCsv('Model_Benchmark_Metrics.csv', data.metrics)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 shadow-sm transition-colors"
@@ -200,6 +210,9 @@ export const Models: React.FC = () => {
 
       {/* Section 5: Academic Disagreement Viewer */}
       <ModelDisagreementViewer />
+
+      {/* Academic Model Card Modal */}
+      <ModelCardModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 };

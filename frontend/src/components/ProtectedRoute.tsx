@@ -8,15 +8,23 @@ export const ProtectedRoute: React.FC = () => {
 
   if (!isInitialized && isLoading) {
     return (
-      <div className="h-screen w-screen bg-[#05070d] flex flex-col items-center justify-center">
-        <div className="w-12 h-12 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center mb-4 animate-pulse shadow-[0_0_30px_rgba(34,211,238,0.3)]">
-          <Layers className="w-6 h-6 text-neon-cyan" />
+      <div
+        className="h-screen w-screen flex flex-col items-center justify-center relative overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(1200px 600px at 0% -10%, #eef1ff 0%, transparent 60%), radial-gradient(1000px 500px at 100% 0%, #eafbf6 0%, transparent 50%), linear-gradient(180deg, #f7f8fc, #eef1f8)',
+        }}
+      >
+        <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-[0_8px_24px_-8px_rgba(99,102,241,0.55)] animate-pulse"
+          style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+        >
+          <Layers className="w-7 h-7 text-white" />
         </div>
-        <div className="text-xs font-mono uppercase tracking-[0.3em] text-neon-cyan mb-2">
-          AUTHENTICATING SESSION...
+        <div className="text-xs font-semibold tracking-wider text-slate-800 uppercase mb-1">
+          Authenticating Session
         </div>
-        <div className="text-[11px] font-mono text-slate-500">
-          Verifying HttpOnly credentials with backend
+        <div className="text-xs text-slate-500">
+          Verifying credentials with server
         </div>
       </div>
     );

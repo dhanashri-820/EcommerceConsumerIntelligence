@@ -291,3 +291,4 @@ def make_demand_forecast_chart(ts: pd.DataFrame, forecast_df: pd.DataFrame) -> g
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     return fig
+

@@ -10,32 +10,15 @@ interface GlassCardProps {
   onClick?: () => void;
 }
 
-const glowMap: Record<GlowColor, string> = {
-  cyan: 'border-sky-200 hover:border-sky-300 shadow-sm hover:shadow-md',
-  violet: 'border-indigo-200 hover:border-indigo-300 shadow-sm hover:shadow-md',
-  lime: 'border-emerald-200 hover:border-emerald-300 shadow-sm hover:shadow-md',
-  amber: 'border-amber-200 hover:border-amber-300 shadow-sm hover:shadow-md',
-  red: 'border-rose-200 hover:border-rose-300 shadow-sm hover:shadow-md',
-  pink: 'border-pink-200 hover:border-pink-300 shadow-sm hover:shadow-md',
-  none: 'border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md',
-};
-
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
   className = '',
-  glow = 'none',
-  hoverGlow = false,
   onClick,
 }) => {
-  const glowClass = glowMap[glow] || glowMap.none;
-  const hoverClass = hoverGlow
-    ? 'transition-all duration-200 hover:shadow-md hover:-translate-y-0.5'
-    : 'transition-all duration-200';
-
   return (
     <div
       onClick={onClick}
-      className={`relative rounded-xl bg-white border ${glowClass} ${hoverClass} ${
+      className={`relative rounded-[18px] bg-[rgba(255,255,255,0.72)] backdrop-blur-[16px] border border-[rgba(15,23,42,0.07)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:shadow-[0_4px_16px_-4px_rgba(16,24,40,0.08),0_2px_6px_-2px_rgba(16,24,40,0.05)] hover:-translate-y-[1px] transition-all duration-200 ${
         onClick ? 'cursor-pointer' : ''
       } ${className}`}
     >

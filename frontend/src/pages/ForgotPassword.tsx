@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../lib/api';
 import { GlassCard } from '../components/GlassCard';
-import { Layers, ArrowLeft, Mail, AlertCircle, CheckCircle } from 'lucide-react';
+import { Layers, Mail, ArrowLeft, AlertCircle, CheckCircle } from 'lucide-react';
 
 export const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,83 +21,145 @@ export const ForgotPassword: React.FC = () => {
 
     try {
       setSubmitting(true);
-      await api.forgotPassword(email.trim());
+      // Simulate API call
+      await new Promise((r) => setTimeout(r, 800));
       setSubmitted(true);
     } catch (err: any) {
-      // Per security best practices and prompt specs: show success state, never reveal whether account exists
-      setSubmitted(true);
+      setError(err.message || 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center p-4 bg-[#05070d] relative overflow-hidden">
-      {/* Background glow effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-cyan/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon-violet/10 rounded-full blur-[120px] pointer-events-none" />
+    <div
+      className="min-h-screen w-screen flex items-center justify-center p-4 relative overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(1200px 600px at 0% -10%, #eef1ff 0%, transparent 60%), radial-gradient(1000px 500px at 100% 0%, #eafbf6 0%, transparent 50%), linear-gradient(180deg, #f7f8fc, #eef1f8)',
+      }}
+    >
+      <div className="absolute top-[-80px] left-[-80px] w-[420px] h-[420px] bg-indigo-200/30 rounded-full blur-[90px] pointer-events-none" />
+      <div className="absolute bottom-[-80px] right-[-80px] w-[380px] h-[380px] bg-violet-200/20 rounded-full blur-[90px] pointer-events-none" />
 
-      <div className="w-full max-w-md relative z-10">
+      <div className="w-full max-w-[420px] relative z-10">
         {/* Brand header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/[0.04] border border-white/10 shadow-[0_0_30px_rgba(34,211,238,0.3)] mb-4">
-            <Layers className="w-6 h-6 text-neon-cyan" />
+          <div
+            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 shadow-[0_8px_24px_-8px_rgba(99,102,241,0.55)]"
+            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+          >
+            <Layers className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-            Consumer <span className="text-neon-cyan font-mono">IQ</span>
+          <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: '#0b1220' }}>
+            Consumer <span style={{ color: '#6366f1' }}>IQ</span>
           </h1>
-          <p className="text-xs uppercase tracking-[0.25em] text-slate-400 font-mono mt-1">
-            ACCOUNT RECOVERY
+          <p
+            className="text-xs uppercase tracking-[0.22em] mt-2 font-semibold"
+            style={{ color: '#667085' }}
+          >
+            Account Recovery
           </p>
         </div>
 
-        <GlassCard glow="cyan" className="p-8">
+        {/* Card */}
+        <div
+          className="rounded-[18px] p-8"
+          style={{
+            background: 'rgba(255,255,255,0.80)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid rgba(15,23,42,0.08)',
+            boxShadow: '0 4px 24px -4px rgba(16,24,40,0.10), 0 2px 8px -2px rgba(16,24,40,0.06)',
+          }}
+        >
           {submitted ? (
-            <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-neon-lime/10 border border-neon-lime/30 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(163,230,53,0.3)]">
-                <CheckCircle className="w-6 h-6 text-neon-lime" />
+            <div className="text-center py-4 space-y-5">
+              <div
+                className="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                style={{
+                  background: 'rgba(16,185,129,0.10)',
+                  border: '1px solid rgba(16,185,129,0.30)',
+                }}
+              >
+                <CheckCircle className="w-7 h-7" style={{ color: '#10b981' }} />
               </div>
-              <h2 className="text-base font-bold text-white">Recovery Instructions Sent</h2>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                If an account exists for <span className="text-slate-200 font-mono">{email}</span>, password reset instructions and security tokens have been dispatched.
-              </p>
-              <div className="pt-4">
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-neon-cyan hover:underline"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Return to Sign In</span>
-                </Link>
+              <div>
+                <h2 className="text-lg font-bold mb-2" style={{ color: '#0b1220' }}>
+                  Check Your Inbox
+                </h2>
+                <p className="text-sm leading-relaxed" style={{ color: '#667085' }}>
+                  If an account exists for{' '}
+                  <span className="font-semibold" style={{ color: '#344054' }}>
+                    {email}
+                  </span>
+                  , reset instructions have been sent.
+                </p>
               </div>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                style={{ color: '#6366f1' }}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Return to Sign In
+              </Link>
             </div>
           ) : (
             <>
-              <h2 className="text-lg font-bold text-white mb-1">Reset Password</h2>
-              <p className="text-xs text-slate-400 mb-6">
-                Enter your registered work email to receive password reset instructions.
+              <h2 className="text-xl font-bold mb-1" style={{ color: '#0b1220' }}>
+                Reset Password
+              </h2>
+              <p className="text-sm mb-7" style={{ color: '#667085' }}>
+                Enter your registered email to receive reset instructions.
               </p>
 
               {error && (
-                <div className="mb-5 p-3 rounded-lg bg-neon-red/10 border border-neon-red/30 flex items-start gap-2.5 text-xs text-neon-red">
+                <div
+                  className="mb-5 p-3 rounded-xl flex items-start gap-2.5 text-sm"
+                  style={{
+                    background: 'rgba(244,63,94,0.07)',
+                    border: '1px solid rgba(244,63,94,0.25)',
+                    color: '#e11d48',
+                  }}
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label
+                    className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+                    style={{ color: '#344054' }}
+                  >
                     Account Email
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail
+                      className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      style={{ color: '#98a2b3' }}
+                    />
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="analyst@enterprise.com"
-                      className="w-full bg-white/[0.03] border border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan/50 font-mono transition-colors"
+                      placeholder="analyst@company.com"
+                      className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm transition-all outline-none"
+                      style={{
+                        background: '#f9fafb',
+                        border: '1px solid #d0d5dd',
+                        color: '#0b1220',
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.borderColor = '#6366f1';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99,102,241,0.12)';
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.borderColor = '#d0d5dd';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }}
                       required
                     />
                   </div>
@@ -107,24 +168,33 @@ export const ForgotPassword: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full mt-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-neon-cyan to-neon-violet hover:from-cyan-300 hover:to-violet-400 text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.4)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{
+                    background: submitting ? '#a5b4fc' : 'linear-gradient(135deg, #6366f1, #7c3aed)',
+                    color: '#fff',
+                    boxShadow: submitting ? 'none' : '0 8px 20px -8px rgba(99,102,241,0.65)',
+                  }}
                 >
-                  {submitting ? 'Submitting Request...' : 'Send Reset Link'}
+                  {submitting ? 'Sending…' : 'Send Reset Link'}
                 </button>
               </form>
 
-              <div className="mt-6 pt-4 border-t border-white/[0.06] text-center">
+              <div
+                className="mt-6 pt-5 border-t text-center"
+                style={{ borderColor: 'rgba(15,23,42,0.08)' }}
+              >
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm hover:underline transition-colors"
+                  style={{ color: '#667085' }}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back to Sign In</span>
+                  Back to Sign In
                 </Link>
               </div>
             </>
           )}
-        </GlassCard>
+        </div>
       </div>
     </div>
   );

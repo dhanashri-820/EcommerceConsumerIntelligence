@@ -1472,6 +1472,103 @@ def get_reviews_explorer(
     }
 
 
+# -----------------------------------------------------------------------------
+# Live Predictor Endpoint — Real-time multi-model inference with ABSA
+# -----------------------------------------------------------------------------
+import time
+
+
+class LivePredictRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000)
+
+
+class ModelResult(BaseModel):
+    model: str  # "SVM" | "LogisticReg" | "DistilBERT"
+    label: str  # "Positive" | "Neutral" | "Negative"
+    confidence: float  # 0..1
+
+
+class AspectResult(BaseModel):
+    aspect: str
+    sentiment: str
+    confidence: float
+
+
+class LivePredictResponse(BaseModel):
+    text: str
+    models: List[ModelResult]
+    aspects: List[AspectResult]
+    latency_ms: float
+    agreement: bool
+
+
+def _normalize_predictions(raw: Dict[str, Any]) -> List[ModelResult]:
+    """Adapts SentimentPredictor.predict_all() output to List[ModelResult]."""
+    model_name_map = {
+        "Linear SVM": "SVM",
+        "Logistic Regression": "LogisticReg",
+        "DistilBERT": "DistilBERT",
+    }
+    results = []
+    for key, info in raw.items():
+        results.append(ModelResult(
+            model=model_name_map.get(key, key),
+            label=info["sentiment"].title(),  # "positive" -> "Positive"
+            confidence=round(float(info["confidence"]), 4),
+        ))
+    return results
+
+
+def _normalize_aspects(raw_aspects: Dict[str, Any]) -> List[AspectResult]:
+    """Adapts AspectSentimentAnalyzer.analyze_review() output to List[AspectResult]."""
+    results = []
+    for aspect_name, info in raw_aspects.items():
+        results.append(AspectResult(
+            aspect=aspect_name,
+            sentiment=info["sentiment"].title(),
+            confidence=round(float(info["confidence"]), 4),
+        ))
+    return results
+
+
+@app.post("/api/predict/live", response_model=LivePredictResponse)
+def predict_live(req: LivePredictRequest):
+    """
+    Real-time multi-model sentiment prediction with aspect-level breakdown.
+    Returns predictions from SVM, Logistic Regression, and DistilBERT,
+    plus clause-level ABSA, agreement detection, and inference latency.
+    """
+    t0 = time.perf_counter()
+
+    try:
+        predictor = get_predictor()
+        analyzer = get_analyzer()
+
+        # Multi-model sentiment predictions
+        raw_predictions = predictor.predict_all(req.text)
+        models = _normalize_predictions(raw_predictions)
+
+        # Aspect-based sentiment analysis
+        aspect_res = analyzer.analyze_review(req.text)
+        raw_aspects = aspect_res.get("aspects", {})
+        aspects = _normalize_aspects(raw_aspects)
+
+        # Agreement: True iff all model labels are identical
+        agreement = len({m.label for m in models}) == 1
+
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+        return LivePredictResponse(
+            text=req.text,
+            models=models,
+            aspects=aspects,
+            latency_ms=latency_ms,
+            agreement=agreement,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Live prediction error: {str(e)}")
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)

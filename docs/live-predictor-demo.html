@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcomIntel — Live Predictor Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  color:#172033;
+  background:linear-gradient(130deg,#f6f7ff,#f2fbf8);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  padding:40px 20px;
+}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.sub{font-size:13px;color:#68738a;margin-bottom:24px}
+.card{
+  background:rgba(255,255,255,.70);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid #e8ecf4;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+  margin-bottom:16px;
+}
+label{display:block;font-size:11px;font-weight:700;color:#9aa3b5;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+textarea{
+  width:100%;border-radius:12px;padding:12px 16px;font:inherit;font-size:14px;
+  background:#f9fafb;border:1px solid #d0d5dd;color:#172033;resize:none;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea:focus{border-color:#5965df;box-shadow:0 0 0 3px rgba(89,101,223,.10)}
+.char{font-size:11px;color:#9aa3b5;margin-top:6px;display:flex;justify-content:space-between}
+.loading{font-size:11px;color:#5965df;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips span{font-size:11px;color:#9aa3b5;font-weight:600;margin-top:4px;margin-right:4px}
+.chip{
+  font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  background:#eef0ff;color:#4d56c8;border:1px solid transparent;transition:.15s;
+}
+.chip:hover{background:#dde1ff}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:640px){.models{grid-template-columns:1fr}}
+.model-name{font-size:11px;font-weight:700;color:#9aa3b5;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.model-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pill{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+.pill-pos{background:#ecfdf3;color:#067647}
+.pill-neg{background:#fef3f2;color:#b42318}
+.pill-neu{background:#fffbeb;color:#b45309}
+.pct{font-size:26px;font-weight:700;letter-spacing:-.02em;color:#172033}
+.bar-bg{width:100%;height:6px;border-radius:99px;background:#f1f3f9;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .5s}
+.bar-pos{background:#10b981}
+.bar-neg{background:#f43f5e}
+.bar-neu{background:#f59e0b}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.badge{font-size:12px;font-weight:700;padding:5px 14px;border-radius:8px}
+.badge-agree{background:#ecfdf3;color:#067647;border:1px solid #a7f3d0}
+.badge-disagree{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+.badge-ms{background:#f1f3f9;color:#475467;border:1px solid #e8ecf4;font-family:'JetBrains Mono','Consolas',monospace}
+.aspects-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.aspects-grid{grid-template-columns:1fr}}
+.asp-row{
+  display:flex;align-items:center;gap:10px;padding:10px;
+  background:#f9fafb;border:1px solid #f1f3f9;border-radius:10px;
+}
+.asp-name{font-size:13px;font-weight:600;color:#172033;width:80px;flex-shrink:0}
+.asp-bar{flex:1;height:5px;border-radius:99px;background:#e8ecf4;overflow:hidden}
+.asp-fill{height:100%;border-radius:99px}
+.asp-pill{font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;flex-shrink:0}
+.empty{
+  border:2px dashed #d0d5dd;border-radius:16px;padding:50px 20px;
+  text-align:center;color:#9aa3b5;
+}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.error{
+  padding:12px 16px;border-radius:12px;font-size:13px;
+  background:rgba(244,63,94,.07);border:1px solid rgba(244,63,94,.25);color:#e11d48;
+  margin-bottom:16px;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:fadeUp .35s both}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚡ Live Predictor Demo</h1>
+  <p class="sub">Real-time multi-model sentiment & aspect analysis — standalone HTML version</p>
+
+  <div class="card">
+    <label>Customer Review</label>
+    <textarea id="input" rows="4" maxlength="2000" placeholder="Type or paste a product review here…"></textarea>
+    <div class="char">
+      <span id="charCount">0 / 2,000 characters</span>
+      <span id="loadingLabel" class="loading" style="display:none">Analyzing…</span>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span>TRY:</span>
+    <div class="chip" onclick="setExample(0)">"The battery life is amazing but the screen…"</div>
+    <div class="chip" onclick="setExample(1)">"Absolutely love it! Delivery was fast…"</div>
+    <div class="chip" onclick="setExample(2)">"It's okay. Does the job, nothing special…"</div>
+  </div>
+
+  <div id="errorBox" class="error" style="display:none"></div>
+  <div id="emptyState" class="empty"><div class="empty-icon">🔮</div><p>Start typing to see predictions appear in real time.</p></div>
+  <div id="results" style="display:none"></div>
+</div>
+
+<script>
+const EXAMPLES = [
+  "The battery life is amazing but the screen cracked within a week. Very disappointed with build quality.",
+  "Absolutely love it! Delivery was fast and the quality is exactly what I expected.",
+  "It's okay. Does the job, nothing special. Price is a bit high for what you get."
+];
+
+const API = "http://127.0.0.1:8000/api/predict/live";
+let timer = null, controller = null;
+
+const $ = id => document.getElementById(id);
+
+function setExample(i){ $('input').value = EXAMPLES[i]; $('input').dispatchEvent(new Event('input')); }
+
+function pillClass(label){
+  const l = label.toLowerCase();
+  if(l==='positive') return 'pill pill-pos';
+  if(l==='negative') return 'pill pill-neg';
+  return 'pill pill-neu';
+}
+function barClass(label){
+  const l = label.toLowerCase();
+  if(l==='positive') return 'bar-fill bar-pos';
+  if(l==='negative') return 'bar-fill bar-neg';
+  return 'bar-fill bar-neu';
+}
+function aspBarColor(label){
+  const l = label.toLowerCase();
+  if(l==='positive') return '#10b981';
+  if(l==='negative') return '#f43f5e';
+  return '#f59e0b';
+}
+
+$('input').addEventListener('input', function(){
+  const len = this.value.length;
+  $('charCount').textContent = `${len.toLocaleString()} / 2,000 characters`;
+  if(timer) clearTimeout(timer);
+  if(controller) controller.abort();
+  const text = this.value.trim();
+  if(!text){
+    $('results').style.display='none';
+    $('emptyState').style.display='';
+    $('errorBox').style.display='none';
+    $('loadingLabel').style.display='none';
+    return;
+  }
+  $('loadingLabel').style.display='';
+  timer = setTimeout(()=> predict(text), 400);
+});
+
+async function predict(text){
+  controller = new AbortController();
+  try{
+    const res = await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text}),
+      signal:controller.signal
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderResults(data);
+    $('errorBox').style.display='none';
+  }catch(err){
+    if(err.name==='AbortError') return;
+    $('errorBox').textContent='⚠ Prediction failed. Is the backend running on port 8000?';
+    $('errorBox').style.display='';
+    $('results').style.display='none';
+  }finally{
+    $('loadingLabel').style.display='none';
+  }
+}
+
+function renderResults(d){
+  $('emptyState').style.display='none';
+  let html = '<div class="models fade">';
+  d.models.forEach(m=>{
+    const pct = Math.round(m.confidence*100);
+    html += `<div class="card">
+      <div class="model-name">${m.model}</div>
+      <div class="model-row">
+        <span class="${pillClass(m.label)}">${m.label}</span>
+        <span class="pct">${pct}%</span>
+      </div>
+      <div class="bar-bg"><div class="${barClass(m.label)}" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  html += '</div>';
+
+  html += '<div class="meta fade">';
+  if(d.agreement) html += '<span class="badge badge-agree">✓ All models agree</span>';
+  else html += '<span class="badge badge-disagree">⚠ Models disagree</span>';
+  html += `<span class="badge badge-ms">${d.latency_ms} ms</span>`;
+  html += '</div>';
+
+  if(d.aspects && d.aspects.length){
+    html += '<div class="card fade"><label>Aspect Breakdown</label><div class="aspects-grid">';
+    d.aspects.forEach(a=>{
+      const pct = Math.round(a.confidence*100);
+      const color = aspBarColor(a.sentiment);
+      html += `<div class="asp-row">
+        <span class="asp-name">${a.aspect}</span>
+        <div class="asp-bar"><div class="asp-fill" style="width:${pct}%;background:${color}"></div></div>
+        <span class="asp-pill ${pillClass(a.sentiment)}">${a.sentiment}</span>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+
+  $('results').innerHTML = html;
+  $('results').style.display = '';
+}
+</script>
+</body>
+</html>
