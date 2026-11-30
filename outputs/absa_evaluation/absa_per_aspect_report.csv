@@ -1,0 +1,7 @@
+aspect,tp,fp,fn,detection_precision,detection_recall,detection_f1,sentiment_accuracy_on_matched,matched_support
+Quality,17,2,0,0.8947,1.0,0.9444,1.0,17
+Price,12,2,1,0.8571,0.9231,0.8889,0.8333,12
+Delivery,11,2,0,0.8462,1.0,0.9167,0.9091,11
+Durability,13,0,0,1.0,1.0,1.0,1.0,13
+Design,11,0,1,1.0,0.9167,0.9565,1.0,11
+Usability,13,0,6,1.0,0.6842,0.8125,0.7692,13

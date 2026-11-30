@@ -67,3 +67,9 @@ desktop.ini
 # Task logs & scratch
 scratch/
 *.log
+
+# Large archives & model weight binaries (>100MB GitHub limit)
+*.zip
+*.safetensors
+*.pt
+.venv312/

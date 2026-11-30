@@ -180,25 +180,33 @@ python run_pipeline.py
 ### 3. Run Automated Tests
 
 ```bash
-python -m unittest tests/test_data_processing.py
+# With backend running on 127.0.0.1:8000, runs all 38 API, model, prediction & data tests:
+python -m unittest discover -s tests -v
 ```
 
 ### 4. Launch the Applications
 
-- **Streamlit Analytics Dashboard:**
+- **FastAPI Backend (with Swagger UI at `/docs`):**
   ```bash
-  streamlit run app/app.py
-  ```
-- **FastAPI Backend (with Swagger UI):**
-  ```bash
+  # On Windows, run without --reload for reliable PyTorch/Transformers startup
   uvicorn api:app --host 127.0.0.1 --port 8000
   ```
-- **React Modern Frontend:**
+- **React Modern Frontend (proxies `/api/*` to `http://127.0.0.1:8000`):**
   ```bash
   cd frontend
   npm install
   npm run dev
   ```
+- **Streamlit Analytics Dashboard:**
+  ```bash
+  streamlit run app/app.py
+  ```
+
+### 5. Key API Endpoints
+- `GET /api/health` — Backend health check
+- `POST /api/predict/live` — Fast multi-model sentiment + ABSA inference
+- `POST /api/predict/enhanced` — Multi-model inference with 3-class probabilities, `confidence_type`, ABSA keywords/clauses, agreement & warnings
+- `GET /api/overview`, `GET /api/models/metrics`, `GET /api/aspects/summary`, `GET /api/reviews` — Analytics endpoints
 
 ---
 

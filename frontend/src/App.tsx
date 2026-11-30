@@ -18,6 +18,10 @@ import { Insights } from './pages/Insights';
 import { Predict } from './pages/Predict';
 import { LivePredict } from './pages/LivePredict';
 import { ReviewExplorer } from './pages/ReviewExplorer';
+import { SentimentAnalysis } from './pages/SentimentAnalysis';
+import { ResearchEvaluation } from './pages/ResearchEvaluation';
+import { Reports } from './pages/Reports';
+import { ProfileSettings } from './pages/ProfileSettings';
 
 // Initialize React Query Client
 const queryClient = new QueryClient({
@@ -52,8 +56,12 @@ export const AppContent: React.FC = () => {
             <Route path="/" element={<Overview />} />
             <Route path="/models" element={<Models />} />
             <Route path="/absa" element={<ABSA />} />
+            <Route path="/sentiment" element={<SentimentAnalysis />} />
             <Route path="/insights" element={<Insights />} />
             <Route path="/explorer" element={<ReviewExplorer />} />
+            <Route path="/research" element={<ResearchEvaluation />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<ProfileSettings />} />
             <Route path="/predict" element={<Predict />} />
             <Route path="/live-predict" element={<LivePredict />} />
           </Route>

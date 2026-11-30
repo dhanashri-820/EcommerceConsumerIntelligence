@@ -1,0 +1,47 @@
+{
+  "random_seed": 42,
+  "train_test_split": {
+    "test_size": 0.2,
+    "stratify": true
+  },
+  "tfidf": {
+    "ngram_range": [1, 2],
+    "max_features": 50000,
+    "sublinear_tf": true
+  },
+  "distilbert": {
+    "max_length": 128,
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-5,
+    "warmup_steps": 500
+  },
+  "evaluation_metrics": [
+    "accuracy",
+    "macro_precision",
+    "macro_recall",
+    "macro_f1",
+    "weighted_f1"
+  ],
+  "datasets": {
+    "home_kitchen": {
+      "path": "data/processed/home_kitchen_balanced.csv",
+      "size": 15000
+    },
+    "appliances": {
+      "path": "data/processed/appliances_balanced.csv",
+      "size": 15000
+    },
+    "sports_outdoors": {
+      "path": "data/processed/sports_outdoors_balanced.csv",
+      "size": 15000
+    }
+  },
+  "python_version": "3.10+",
+  "key_libraries": {
+    "torch": ">=2.0.0",
+    "transformers": ">=4.35.0",
+    "scikit-learn": ">=1.3.0",
+    "fastapi": ">=0.110.0"
+  }
+}

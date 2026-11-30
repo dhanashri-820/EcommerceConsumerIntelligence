@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
-import { Menu, X } from 'lucide-react';
+import { Topbar } from './Topbar';
+import { Toaster } from './Toast';
+import { X } from 'lucide-react';
 
 export const Layout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
-    <div className="flex min-h-screen w-screen overflow-x-hidden bg-transparent text-[#172033]">
+    <div className="flex min-h-screen w-screen overflow-x-hidden bg-[#f6f7ff] dark:bg-slate-950 text-[#172033] dark:text-slate-100 transition-colors">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block shrink-0">
-        <Sidebar />
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        />
       </div>
 
       {/* Mobile Drawer */}
@@ -25,30 +31,24 @@ export const Layout: React.FC = () => {
           </div>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="absolute top-4 right-4 p-2 text-slate-500 hover:text-slate-900 bg-white rounded-lg shadow-sm"
+            className="absolute top-4 right-4 p-2 text-slate-500 hover:text-slate-900 bg-white dark:bg-slate-800 rounded-lg shadow-sm"
+            aria-label="Close navigation menu"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         </div>
       )}
 
       {/* Main Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="lg:hidden p-3 bg-white border-b border-[#e8ecf4] flex items-center justify-between">
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 rounded-lg border border-[#e8ecf4] text-slate-600 hover:bg-slate-50"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <span className="font-extrabold text-[16px] text-[#172033]">EcomIntel</span>
-          <div className="w-8" />
-        </div>
+        <Topbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-        <main className="flex-1 p-[27px_30px_40px] max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-5 lg:p-[24px_28px_40px] max-w-[1440px] w-full mx-auto">
           <Outlet />
         </main>
       </div>
+
+      <Toaster />
     </div>
   );
 };

@@ -1,0 +1,77 @@
+{
+  "dataset": "Home & Kitchen (20% stratified test split, N=3000, seed=42)",
+  "n_bootstrap": 1000,
+  "bootstrap_confidence_intervals": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.7286666666666667,
+      "Accuracy 95% CI Low": 0.7129916666666667,
+      "Accuracy 95% CI High": 0.7433416666666666,
+      "F1 (macro)": 0.7307167480811598,
+      "F1 (macro) 95% CI Low": 0.7153260510228976,
+      "F1 (macro) 95% CI High": 0.7448330700391561
+    },
+    {
+      "Model": "Linear SVM",
+      "Accuracy": 0.7216666666666667,
+      "Accuracy 95% CI Low": 0.7053333333333334,
+      "Accuracy 95% CI High": 0.737,
+      "F1 (macro)": 0.7224314876994202,
+      "F1 (macro) 95% CI Low": 0.7060077510120097,
+      "F1 (macro) 95% CI High": 0.7370996985479565
+    },
+    {
+      "Model": "DistilBERT",
+      "Accuracy": 0.765,
+      "Accuracy 95% CI Low": 0.7503333333333333,
+      "Accuracy 95% CI High": 0.7783333333333333,
+      "F1 (macro)": 0.765977479474819,
+      "F1 (macro) 95% CI Low": 0.7511721293085377,
+      "F1 (macro) 95% CI High": 0.7789799796868868
+    }
+  ],
+  "mcnemar_pairwise_holm_bonferroni": [
+    {
+      "Model A": "Logistic Regression",
+      "Model B": "Linear SVM",
+      "Accuracy Diff (A-B)": 0.007,
+      "A correct & B wrong (b)": 131,
+      "A wrong & B correct (c)": 110,
+      "Odds Ratio (b/c)": 1.1909,
+      "Cohen g": 0.0436,
+      "Chi-squared statistic": 1.6598,
+      "p-value": 0.197637,
+      "Significant (p<0.05)": false,
+      "p-value (Holm)": 0.197637,
+      "Significant (Holm alpha=0.05)": false
+    },
+    {
+      "Model A": "DistilBERT",
+      "Model B": "Logistic Regression",
+      "Accuracy Diff (A-B)": 0.0363,
+      "A correct & B wrong (b)": 352,
+      "A wrong & B correct (c)": 243,
+      "Odds Ratio (b/c)": 1.4486,
+      "Cohen g": 0.0916,
+      "Chi-squared statistic": 19.6034,
+      "p-value": 1e-05,
+      "Significant (p<0.05)": true,
+      "p-value (Holm)": 1.9e-05,
+      "Significant (Holm alpha=0.05)": true
+    },
+    {
+      "Model A": "DistilBERT",
+      "Model B": "Linear SVM",
+      "Accuracy Diff (A-B)": 0.0433,
+      "A correct & B wrong (b)": 394,
+      "A wrong & B correct (c)": 264,
+      "Odds Ratio (b/c)": 1.4924,
+      "Cohen g": 0.0988,
+      "Chi-squared statistic": 25.2903,
+      "p-value": 0.0,
+      "Significant (p<0.05)": true,
+      "p-value (Holm)": 1e-06,
+      "Significant (Holm alpha=0.05)": true
+    }
+  ]
+}

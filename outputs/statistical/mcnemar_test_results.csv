@@ -1,0 +1,4 @@
+Model A,Model B,Accuracy Diff (A-B),A correct & B wrong (b),A wrong & B correct (c),Odds Ratio (b/c),Cohen g,Chi-squared statistic,p-value,Significant (p<0.05),p-value (Holm),Significant (Holm alpha=0.05)
+Logistic Regression,Linear SVM,0.007,131,110,1.1909,0.0436,1.6598,0.197637,False,0.197637,False
+DistilBERT,Logistic Regression,0.0363,352,243,1.4486,0.0916,19.6034,1e-05,True,1.9e-05,True
+DistilBERT,Linear SVM,0.0433,394,264,1.4924,0.0988,25.2903,0.0,True,1e-06,True

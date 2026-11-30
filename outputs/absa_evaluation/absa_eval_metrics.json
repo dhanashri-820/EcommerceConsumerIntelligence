@@ -1,0 +1,85 @@
+{
+  "num_samples": 50,
+  "methodology_note": "Aspect detection uses deterministic regex/keyword lexicon matching (6 aspects); aspect sentiment uses clause-level DistilBERT inference. This is a hybrid lexicon-detection + transformer-sentiment pipeline, not an end-to-end neural ABSA model.",
+  "detection_micro": {
+    "precision": 0.9277,
+    "recall": 0.9059,
+    "f1": 0.9167
+  },
+  "detection_macro_f1": 0.9198,
+  "sentiment_on_detected_aspects": {
+    "accuracy": 0.9221,
+    "macro_precision": 0.6394,
+    "macro_recall": 0.6225,
+    "macro_f1": 0.6308,
+    "evaluated_pairs": 77
+  },
+  "per_aspect": [
+    {
+      "aspect": "Quality",
+      "tp": 17,
+      "fp": 2,
+      "fn": 0,
+      "detection_precision": 0.8947,
+      "detection_recall": 1.0,
+      "detection_f1": 0.9444,
+      "sentiment_accuracy_on_matched": 1.0,
+      "matched_support": 17
+    },
+    {
+      "aspect": "Price",
+      "tp": 12,
+      "fp": 2,
+      "fn": 1,
+      "detection_precision": 0.8571,
+      "detection_recall": 0.9231,
+      "detection_f1": 0.8889,
+      "sentiment_accuracy_on_matched": 0.8333,
+      "matched_support": 12
+    },
+    {
+      "aspect": "Delivery",
+      "tp": 11,
+      "fp": 2,
+      "fn": 0,
+      "detection_precision": 0.8462,
+      "detection_recall": 1.0,
+      "detection_f1": 0.9167,
+      "sentiment_accuracy_on_matched": 0.9091,
+      "matched_support": 11
+    },
+    {
+      "aspect": "Durability",
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0,
+      "sentiment_accuracy_on_matched": 1.0,
+      "matched_support": 13
+    },
+    {
+      "aspect": "Design",
+      "tp": 11,
+      "fp": 0,
+      "fn": 1,
+      "detection_precision": 1.0,
+      "detection_recall": 0.9167,
+      "detection_f1": 0.9565,
+      "sentiment_accuracy_on_matched": 1.0,
+      "matched_support": 11
+    },
+    {
+      "aspect": "Usability",
+      "tp": 13,
+      "fp": 0,
+      "fn": 6,
+      "detection_precision": 1.0,
+      "detection_recall": 0.6842,
+      "detection_f1": 0.8125,
+      "sentiment_accuracy_on_matched": 0.7692,
+      "matched_support": 13
+    }
+  ]
+}

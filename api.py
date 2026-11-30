@@ -12,9 +12,11 @@ import io
 import csv
 import json
 import uuid
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Depends, Request, Response, status, UploadFile, File, Query
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -1569,6 +1571,264 @@ def predict_live(req: LivePredictRequest):
         raise HTTPException(status_code=500, detail=f"Live prediction error: {str(e)}")
 
 
+# -----------------------------------------------------------------------------
+# Enhanced Predictor Endpoint — Full multi-model inference + ABSA + warnings
+# -----------------------------------------------------------------------------
+
+class EnhancedPredictRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000)
+    category: Optional[str] = "Home & Kitchen"
+
+
+class EnhancedModelResult(BaseModel):
+    model: str
+    label: str          # Title-cased: "Positive" / "Neutral" / "Negative"
+    confidence: float
+    confidence_type: str = "uncalibrated"
+    probabilities: Dict[str, float]
+
+
+class EnhancedAspectResult(BaseModel):
+    aspect: str
+    sentiment: str
+    confidence: float
+    matched_keyword: str
+    supporting_text: str
+
+
+class EnhancedPredictResponse(BaseModel):
+    text: str
+    category: str
+    models: List[EnhancedModelResult]
+    aspects: List[EnhancedAspectResult]
+    agreement: bool
+    latency_ms: float
+    timestamp: str
+    warnings: List[str]
+
+
+@app.post("/api/predict/enhanced", response_model=EnhancedPredictResponse)
+def predict_enhanced(req: EnhancedPredictRequest):
+    """
+    Enhanced multi-model sentiment prediction with full probability distributions,
+    aspect-level breakdown with keywords and supporting text, agreement detection,
+    latency measurement, and actionable warnings.
+    """
+    t0 = time.perf_counter()
+
+    valid_categories = ["Home & Kitchen", "Appliances", "Sports & Outdoors"]
+    category = req.category if req.category in valid_categories else "Home & Kitchen"
+
+    try:
+        predictor = get_predictor()
+        analyzer = get_analyzer()
+
+        # --- Multi-model sentiment predictions ---
+        raw_predictions = predictor.predict_all(req.text)
+        models: List[EnhancedModelResult] = []
+        warnings: List[str] = []
+
+        confidence_type_map = {
+            "Logistic Regression": "calibrated_proba",
+            "Linear SVM": "uncalibrated_decision_softmax",
+            "DistilBERT": "transformer_softmax",
+        }
+
+        for key, info in raw_predictions.items():
+            prob_dict = info.get("probabilities", {})
+            # Normalise probability keys to title case
+            probabilities = {k.title(): round(float(v), 4) for k, v in prob_dict.items()}
+            conf = round(float(info["confidence"]), 4)
+
+            models.append(EnhancedModelResult(
+                model=key,
+                label=info["sentiment"].title(),
+                confidence=conf,
+                confidence_type=confidence_type_map.get(key, "uncalibrated"),
+                probabilities=probabilities,
+            ))
+
+        # --- Aspect-based sentiment analysis ---
+        aspect_res = analyzer.analyze_review(req.text)
+        raw_aspects = aspect_res.get("aspects", {})
+        aspects: List[EnhancedAspectResult] = []
+        for aspect_name, info in raw_aspects.items():
+            aspects.append(EnhancedAspectResult(
+                aspect=aspect_name,
+                sentiment=info["sentiment"].title(),
+                confidence=round(float(info["confidence"]), 4),
+                matched_keyword=info.get("matched_keyword", ""),
+                supporting_text=info.get("supporting_text", ""),
+            ))
+
+        # --- Agreement detection ---
+        labels = {m.label for m in models}
+        agreement = len(labels) == 1
+
+        # --- Warnings ---
+        if category != "Home & Kitchen":
+            warnings.append(
+                f"Category-specific weights for '{category}' are not stored on disk; "
+                "using Home & Kitchen trained models."
+            )
+
+        for m in models:
+            if m.confidence < 0.5:
+                warnings.append(f"Low confidence ({m.model}: {round(m.confidence * 100, 1)}%)")
+
+        if not agreement:
+            warnings.append("Models disagree")
+
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+        ts = datetime.now(timezone.utc).isoformat()
+
+        return EnhancedPredictResponse(
+            text=req.text,
+            category=category,
+            models=models,
+            aspects=aspects,
+            agreement=agreement,
+            latency_ms=latency_ms,
+            timestamp=ts,
+            warnings=warnings,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Enhanced prediction error: {str(e)}")
+
+
+# -----------------------------------------------------------------------------
+# Research & Evaluation Endpoints — Real Experiment Outputs & Figures
+# -----------------------------------------------------------------------------
+
+@app.get("/api/research/summary")
+def get_research_summary():
+    """
+    Returns actual completed/pending experiment statuses, saved research metrics
+    (cross-domain, bootstrap CIs, McNemar's test, ABSA 50-review benchmark),
+    and available figure URLs. Never fabricates missing outputs.
+    """
+    cd_csv = PROJECT_ROOT / "outputs" / "cross_domain" / "cross_domain_metrics.csv"
+    ci_csv = PROJECT_ROOT / "outputs" / "statistical" / "bootstrap_confidence_intervals.csv"
+    mc_csv = PROJECT_ROOT / "outputs" / "statistical" / "mcnemar_test_results.csv"
+    absa_json = PROJECT_ROOT / "outputs" / "absa_evaluation" / "absa_eval_metrics.json"
+    ablation_csv = PROJECT_ROOT / "outputs" / "ablation" / "ablation_results.csv"
+    err_csv = PROJECT_ROOT / "outputs" / "error_analysis" / "error_analysis_summary.csv"
+    reports_txt = PROJECT_ROOT / "outputs" / "cross_domain" / "classification_reports.txt"
+    cfg_path = PROJECT_ROOT / "experiment_config.json"
+
+    experiments = [
+        {
+            "id": "cross_domain",
+            "name": "Cross-Domain & Within-Domain Evaluation",
+            "script": "src/cross_domain_evaluation.py",
+            "status": "completed" if cd_csv.exists() else "pending",
+            "output_path": "outputs/cross_domain/cross_domain_metrics.csv",
+        },
+        {
+            "id": "statistical",
+            "name": "Statistical Validation (Bootstrap CIs & McNemar)",
+            "script": "src/statistical_evaluation.py",
+            "status": "completed" if (ci_csv.exists() and mc_csv.exists()) else "pending",
+            "output_path": "outputs/statistical/",
+        },
+        {
+            "id": "absa_eval",
+            "name": "ABSA 50-Review Benchmark Evaluation",
+            "script": "src/absa_evaluation.py",
+            "status": "completed" if absa_json.exists() else "pending",
+            "output_path": "outputs/absa_evaluation/absa_eval_metrics.json",
+        },
+        {
+            "id": "ablation",
+            "name": "TF-IDF & Classifier Ablation Study",
+            "script": "src/ablation_study.py",
+            "status": "completed" if ablation_csv.exists() else "pending",
+            "output_path": "outputs/ablation/",
+        },
+        {
+            "id": "error_analysis",
+            "name": "Linguistic Error Analysis",
+            "script": "src/error_analysis.py",
+            "status": "completed" if err_csv.exists() else "pending",
+            "output_path": "outputs/error_analysis/",
+        },
+    ]
+
+    cross_domain_metrics = pd.read_csv(cd_csv).to_dict(orient="records") if cd_csv.exists() else []
+    bootstrap_cis = pd.read_csv(ci_csv).to_dict(orient="records") if ci_csv.exists() else []
+    mcnemar_results = pd.read_csv(mc_csv).to_dict(orient="records") if mc_csv.exists() else []
+
+    absa_evaluation = None
+    if absa_json.exists():
+        with open(absa_json, "r", encoding="utf-8") as f:
+            absa_evaluation = json.load(f)
+
+    experiment_config = None
+    if cfg_path.exists():
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            experiment_config = json.load(f)
+
+    res_fig_dir = PROJECT_ROOT / "outputs" / "research_figures"
+    arch_fig_dir = PROJECT_ROOT / "research" / "figures"
+
+    research_figures = []
+    if res_fig_dir.exists():
+        for p in sorted(res_fig_dir.glob("*.png")):
+            research_figures.append({
+                "name": p.stem.replace("_", " ").title(),
+                "filename": p.name,
+                "url": f"/api/research/figures/research/{p.name}",
+            })
+
+    arch_figures = []
+    if arch_fig_dir.exists():
+        for p in sorted(arch_fig_dir.glob("*.png")):
+            arch_figures.append({
+                "name": p.stem.replace("_", " ").title(),
+                "filename": p.name,
+                "url": f"/api/research/figures/architecture/{p.name}",
+            })
+
+    return {
+        "experiments": experiments,
+        "cross_domain_metrics": cross_domain_metrics,
+        "bootstrap_cis": bootstrap_cis,
+        "mcnemar_results": mcnemar_results,
+        "absa_evaluation": absa_evaluation,
+        "experiment_config": experiment_config,
+        "research_figures": research_figures,
+        "arch_figures": arch_figures,
+        "classification_reports_available": reports_txt.exists(),
+    }
+
+
+@app.get("/api/research/classification-reports")
+def get_classification_reports():
+    """Returns the generated cross-domain and within-domain classification reports."""
+    reports_txt = PROJECT_ROOT / "outputs" / "cross_domain" / "classification_reports.txt"
+    if not reports_txt.exists():
+        raise HTTPException(status_code=404, detail="Classification reports not yet generated.")
+    return {"content": reports_txt.read_text(encoding="utf-8")}
+
+
+@app.get("/api/research/figures/{folder}/{filename}")
+def get_research_figure(folder: str, filename: str):
+    """Safely serves generated PNG figures from outputs/research_figures or research/figures."""
+    if folder == "research":
+        base_dir = PROJECT_ROOT / "outputs" / "research_figures"
+    elif folder == "architecture":
+        base_dir = PROJECT_ROOT / "research" / "figures"
+    else:
+        raise HTTPException(status_code=400, detail="Invalid figure folder.")
+
+    safe_name = Path(filename).name
+    target = (base_dir / safe_name).resolve()
+    if not str(target).startswith(str(base_dir.resolve())) or not target.exists():
+        raise HTTPException(status_code=404, detail="Figure not found.")
+    return FileResponse(str(target), media_type="image/png")
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+    use_reload = os.getenv("UVICORN_RELOAD", "false").lower() == "true"
+    uvicorn.run("api:app", host="127.0.0.1", port=8000, reload=use_reload)
