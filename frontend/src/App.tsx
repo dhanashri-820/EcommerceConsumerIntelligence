@@ -17,7 +17,7 @@ import { ABSA } from './pages/ABSA';
 import { Insights } from './pages/Insights';
 import { Predict } from './pages/Predict';
 import { LivePredict } from './pages/LivePredict';
-import { ReviewExplorer } from './pages/ReviewExplorer';
+import { BatchAnalysis } from './pages/BatchAnalysis';
 import { SentimentAnalysis } from './pages/SentimentAnalysis';
 import { ResearchEvaluation } from './pages/ResearchEvaluation';
 import { Reports } from './pages/Reports';
@@ -58,12 +58,12 @@ export const AppContent: React.FC = () => {
             <Route path="/absa" element={<ABSA />} />
             <Route path="/sentiment" element={<SentimentAnalysis />} />
             <Route path="/insights" element={<Insights />} />
-            <Route path="/explorer" element={<ReviewExplorer />} />
             <Route path="/research" element={<ResearchEvaluation />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/settings" element={<ProfileSettings />} />
             <Route path="/predict" element={<Predict />} />
             <Route path="/live-predict" element={<LivePredict />} />
+            <Route path="/batch" element={<BatchAnalysis />} />
           </Route>
         </Route>
 

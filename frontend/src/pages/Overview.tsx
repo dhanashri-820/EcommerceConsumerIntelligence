@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api, apiClient } from '../lib/api';
+import { exportToCsv } from '../lib/export';
+import { useToast } from '../store/toast';
 import {
   PieChart,
   Pie,
@@ -26,16 +28,19 @@ import {
   MinusCircle,
   TrendingUp,
   Zap,
+  Download,
+  FileText,
 } from 'lucide-react';
 
 const COLORS = {
-  positive: '#10a879',
-  neutral: '#f3a712',
-  negative: '#e45b70',
-  accent: '#5965df',
+  positive: '#0f7f86',
+  neutral: '#e39a2d',
+  negative: '#c4513d',
+  accent: '#0f7f86',
 };
 
 export const Overview: React.FC = () => {
+  const { showToast } = useToast();
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
 
   const overviewQuery = useQuery({
@@ -193,10 +198,61 @@ export const Overview: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleRefreshAll}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#e8ecf4] dark:border-slate-700 text-xs font-semibold text-[#172033] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            onClick={() => {
+              const rows = [
+                { metric: 'Category Filter', value: categoryFilter },
+                { metric: 'Total Reviews', value: totalReviews },
+                { metric: 'Positive Reviews', value: posCount },
+                { metric: 'Neutral Reviews', value: neuCount },
+                { metric: 'Negative Reviews', value: negCount },
+                { metric: 'Positive %', value: `${posPct}%` },
+              ];
+              exportToCsv(`Dashboard_Overview_${categoryFilter.replace(/[^a-zA-Z0-9]/g, '_')}.csv`, rows);
+              showToast('Exported dashboard KPIs to CSV.', 'success');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-bold"
+            style={{ background: 'var(--soft)', color: 'var(--a)' }}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${overviewQuery.isFetching ? 'animate-spin text-[#5965df]' : ''}`} />
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const md = [
+                '# Ecommerce Sentiment Intelligence — Dashboard Summary',
+                `Generated: ${new Date().toISOString()}`,
+                `Category Scope: ${categoryFilter}`,
+                '',
+                `- **Total Reviews:** ${totalReviews.toLocaleString()}`,
+                `- **Positive:** ${posCount.toLocaleString()} (${posPct}%)`,
+                `- **Neutral:** ${neuCount.toLocaleString()}`,
+                `- **Negative:** ${negCount.toLocaleString()}`,
+              ].join('\n');
+              const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `Dashboard_Summary_${new Date().toISOString().slice(0, 10)}.md`;
+              a.click();
+              URL.revokeObjectURL(url);
+              showToast('Exported dashboard summary report (.md).', 'success');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-bold"
+            style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Export Summary</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRefreshAll}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-xs font-semibold transition-colors"
+            style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }}
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${overviewQuery.isFetching ? 'animate-spin' : ''}`} />
             <span>Refresh Data</span>
           </button>
         </div>
@@ -336,8 +392,8 @@ export const Overview: React.FC = () => {
                 <YAxis domain={[50, 100]} tick={{ fontSize: 10 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="Accuracy" fill="#5965df" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="Macro F1" fill="#10a879" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Accuracy" fill="#0f7f86" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Macro F1" fill="#4a5fc1" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -1,18 +1,16 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useTheme } from '../store/theme';
 import {
   LayoutDashboard,
   Zap,
-  Search,
   BarChart3,
-  Layers,
   Cpu,
-  FlaskConical,
-  FileSpreadsheet,
+  UploadCloud,
   Settings,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  MessageSquare,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -22,15 +20,11 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/live-predict', label: 'Live Prediction', icon: Zap },
-  { to: '/explorer', label: 'Review Explorer', icon: Search },
-  { to: '/sentiment', label: 'Sentiment Analysis', icon: BarChart3 },
-  { to: '/absa', label: 'Aspect Analysis', icon: Layers },
-  { to: '/models', label: 'Model Comparison', icon: Cpu },
-  { to: '/research', label: 'Research & Evaluation', icon: FlaskConical },
-  { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
-  { to: '/settings', label: 'Profile & Settings', icon: Settings },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/live-predict', label: 'Live prediction', icon: Zap },
+  { to: '/batch', label: 'Batch analysis', icon: UploadCloud },
+  { to: '/sentiment', label: 'Insights', icon: BarChart3 },
+  { to: '/models', label: 'Model performance', icon: Cpu },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -38,26 +32,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   onCloseMobile,
 }) => {
+  const { toggleTheme } = useTheme();
+
   return (
     <aside
       className={`${
-        collapsed ? 'w-[76px]' : 'w-[252px]'
-      } bg-white dark:bg-slate-900 border-r border-[#e8ecf4] dark:border-slate-800 py-5 px-3 flex flex-col shrink-0 sticky top-0 h-screen select-none z-30 transition-all duration-200`}
+        collapsed ? 'w-[74px]' : 'w-[236px]'
+      } py-[22px] px-[14px] flex flex-col shrink-0 sticky top-0 h-screen select-none z-30 transition-all duration-200`}
+      style={{
+        background: 'var(--surface)',
+        borderRight: '1px solid var(--line)',
+      }}
     >
       {/* Brand */}
-      <div className="flex items-center justify-between px-2 pb-6">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <span className="inline-grid place-items-center bg-gradient-to-br from-[#5965df] to-[#8b5cf6] text-white rounded-xl w-9 h-9 shrink-0 shadow-sm">
-            <Sparkles className="w-4 h-4" />
+      <div className="flex items-center justify-between px-2 pb-[18px]">
+        <div className="flex items-center gap-[10px] min-w-0">
+          <span
+            className="w-[34px] h-[34px] rounded-[9px] grid place-items-center shrink-0"
+            style={{ background: 'var(--a)' }}
+          >
+            <MessageSquare className="w-[18px] h-[18px] text-white" strokeWidth={2.4} />
           </span>
           {!collapsed && (
-            <div className="leading-tight min-w-0">
-              <div className="text-[14px] font-extrabold text-[#172033] dark:text-white truncate">
-                Ecommerce Consumer
-              </div>
-              <div className="text-[11px] font-semibold text-[#5965df] truncate">
-                Intelligence
-              </div>
+            <div className="leading-[1.15] font-extrabold text-[15px] min-w-0" style={{ color: 'var(--ink)' }}>
+              Sentiment<br />Intelligence
+              <small className="block font-medium text-[12px]" style={{ color: 'var(--muted)' }}>
+                Ecommerce reviews
+              </small>
             </div>
           )}
         </div>
@@ -67,19 +68,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={onToggleCollapse}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="hidden lg:inline-flex p-1.5 rounded-lg transition-colors"
+            style={{ color: 'var(--muted)' }}
           >
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
         )}
       </div>
 
-      {!collapsed && (
-        <div className="text-[10px] text-[#9aa3b5] font-bold tracking-[1px] px-3 pb-2 uppercase">
-          Analytics Platform
-        </div>
-      )}
-
+      {/* 5 Focused Main Menu Items */}
       <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -89,28 +86,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             title={collapsed ? label : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-all ${
+              `flex items-center gap-[10px] px-3 py-2.5 rounded-[8px] text-[14px] font-semibold transition-colors ${
                 collapsed ? 'justify-center' : ''
-              } ${
-                isActive
-                  ? 'bg-[#eef0ff] dark:bg-indigo-950/60 text-[#4d56c8] dark:text-indigo-300 font-bold'
-                  : 'text-[#68738a] dark:text-slate-400 hover:bg-[#f5f6ff] dark:hover:bg-slate-800/70 hover:text-[#4d56c8] dark:hover:text-indigo-300 font-medium'
               }`
             }
+            style={({ isActive }) => ({
+              background: isActive ? 'var(--soft)' : 'transparent',
+              color: isActive ? 'var(--a)' : 'var(--muted)',
+            })}
           >
-            <Icon className="w-4 h-4 shrink-0" />
+            <Icon className="w-[18px] h-[18px] shrink-0" />
             {!collapsed && <span className="truncate">{label}</span>}
           </NavLink>
         ))}
       </nav>
 
-      {!collapsed && (
-        <div className="mt-4 bg-[#f5f6ff] dark:bg-slate-800/80 p-3 rounded-xl text-[11px] leading-relaxed text-[#6b7290] dark:text-slate-400 border border-[#e8ecf4] dark:border-slate-700">
-          <b className="text-[#172033] dark:text-slate-200">45K Multi-Domain Corpus</b>
-          <br />
-          Home &amp; Kitchen • Appliances • Sports &amp; Outdoors
-        </div>
-      )}
+      {/* Compact footer: Switch theme + Settings gear */}
+      <div className="mt-4 flex items-center gap-2">
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex-1 text-left rounded-[8px] px-3 py-2 text-[13px] font-semibold transition-colors"
+            style={{
+              border: '1px solid var(--line)',
+              color: 'var(--muted)',
+              background: 'transparent',
+            }}
+          >
+            Switch theme
+          </button>
+        )}
+        <NavLink
+          to="/settings"
+          onClick={onCloseMobile}
+          title="Profile & settings"
+          className="p-2 rounded-[8px] transition-colors shrink-0"
+          style={({ isActive }) => ({
+            border: '1px solid var(--line)',
+            background: isActive ? 'var(--soft)' : 'transparent',
+            color: isActive ? 'var(--a)' : 'var(--muted)',
+          })}
+        >
+          <Settings className="w-4 h-4" />
+        </NavLink>
+      </div>
     </aside>
   );
 };

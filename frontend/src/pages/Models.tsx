@@ -7,6 +7,7 @@ import { ConfusionMatrixGrid } from '../components/ConfusionMatrixGrid';
 import { PerClassF1Bars } from '../components/PerClassF1Bars';
 import { ModelDisagreementViewer } from '../components/ModelDisagreementViewer';
 import { ModelCardModal } from '../components/ModelCardModal';
+import { ResearchEvaluation } from './ResearchEvaluation';
 import { exportToCsv, exportToJson } from '../lib/export';
 import {
   AlertCircle,
@@ -19,6 +20,7 @@ import {
 
 export const Models: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'metrics' | 'research'>('metrics');
   const {
     data,
     isLoading,
@@ -113,6 +115,36 @@ export const Models: React.FC = () => {
         </div>
       </div>
 
+      {/* Tabs: Model Comparison vs Research & Cross-Domain Evaluation */}
+      <div className="inline-flex rounded-[8px] p-1" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab('metrics')}
+          className="px-3.5 py-1.5 rounded-[6px] text-xs font-bold transition-colors"
+          style={{
+            background: activeTab === 'metrics' ? 'var(--soft)' : 'transparent',
+            color: activeTab === 'metrics' ? 'var(--a)' : 'var(--muted)',
+          }}
+        >
+          Model comparison &amp; metrics
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('research')}
+          className="px-3.5 py-1.5 rounded-[6px] text-xs font-bold transition-colors"
+          style={{
+            background: activeTab === 'research' ? 'var(--soft)' : 'transparent',
+            color: activeTab === 'research' ? 'var(--a)' : 'var(--muted)',
+          }}
+        >
+          Research &amp; cross-domain eval
+        </button>
+      </div>
+
+      {activeTab === 'research' ? (
+        <ResearchEvaluation />
+      ) : (
+        <>
       {/* Section 1: Benchmark Winner Callout */}
       <GlassCard className="p-6 border-indigo-200 bg-gradient-to-r from-indigo-50/70 via-white to-sky-50/40 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -210,6 +242,8 @@ export const Models: React.FC = () => {
 
       {/* Section 5: Academic Disagreement Viewer */}
       <ModelDisagreementViewer />
+        </>
+      )}
 
       {/* Academic Model Card Modal */}
       <ModelCardModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />

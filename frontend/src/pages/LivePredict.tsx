@@ -69,28 +69,28 @@ const sentimentColor = (label: string) => {
   const l = label.toLowerCase();
   if (l === 'positive') {
     return {
-      bg: '#ecfdf3',
-      text: '#067647',
-      bar: '#10b981',
-      border: '#a7f3d0',
-      highlightBg: 'rgba(16, 185, 129, 0.16)',
+      bg: 'var(--soft)',
+      text: 'var(--a)',
+      bar: 'var(--a)',
+      border: 'var(--a)',
+      highlightBg: 'rgba(15, 127, 134, 0.18)',
     };
   }
   if (l === 'negative') {
     return {
-      bg: '#fef3f2',
-      text: '#b42318',
-      bar: '#f43f5e',
-      border: '#fecdd3',
-      highlightBg: 'rgba(244, 63, 94, 0.16)',
+      bg: 'rgba(196, 81, 61, 0.15)',
+      text: 'var(--a3)',
+      bar: 'var(--a3)',
+      border: 'var(--a3)',
+      highlightBg: 'rgba(196, 81, 61, 0.18)',
     };
   }
   return {
-    bg: '#fffbeb',
-    text: '#b45309',
-    bar: '#f59e0b',
-    border: '#fde68a',
-    highlightBg: 'rgba(245, 158, 11, 0.18)',
+    bg: 'rgba(227, 154, 45, 0.18)',
+    text: 'var(--a2)',
+    bar: 'var(--a2)',
+    border: 'var(--a2)',
+    highlightBg: 'rgba(227, 154, 45, 0.18)',
   };
 };
 
@@ -446,12 +446,12 @@ export const LivePredict: React.FC = () => {
               type="button"
               onClick={handleManualPredict}
               disabled={loading}
-              className="px-5 py-2 rounded-xl text-[13px] font-semibold text-white shadow-sm transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-[8px] text-[13px] font-bold text-white transition-all disabled:opacity-50"
               style={{
-                background: 'linear-gradient(135deg, #5965df, #8b5cf6)',
+                background: 'var(--a)',
               }}
             >
-              {loading ? 'Predicting...' : 'Predict Sentiment'}
+              {loading ? 'Predicting...' : 'Predict sentiment'}
             </button>
           </div>
         </div>
